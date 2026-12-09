@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>DoubtDrop MVP · INT335</title>
+<style>
+:root{--ink:#1B2A4A;--mut:#55607A;--bg:#F6F4EF;--card:#fff;--ln:#D9D4C7;--am:#E8A33D;--tl:#1F7A6B;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#E8ECF6;--mut:#A9B3CC;--bg:#12182A;--card:#1B2440;--ln:#33406A;--tl:#5FD0BC}}
+:root[data-theme="dark"]{--ink:#E8ECF6;--mut:#A9B3CC;--bg:#12182A;--card:#1B2440;--ln:#33406A;--tl:#5FD0BC}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding-bottom:32px}
+header{background:var(--ink);color:var(--bg);padding:22px 18px 14px}
+h1{margin:0;font-size:26px}header p{margin:6px 0 0;font-size:15px;opacity:.9}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+nav button{flex:1;min-height:44px;border-radius:10px;border:2px solid var(--bg);background:transparent;color:var(--bg);font:600 15px inherit;cursor:pointer}
+nav button[aria-selected=true]{background:var(--am);border-color:var(--am);color:#1B2A4A}
+section{padding:16px;display:flex;flex-direction:column;gap:12px}
+.c{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:14px}.c p{margin:8px 0 0}
+.mut,.hint{color:var(--mut);font-size:14px}.hint{margin:0}
+label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+input,select,textarea{width:100%;min-height:44px;border:1px solid var(--ln);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;padding:8px 10px}
+.b{min-height:48px;border-radius:10px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font:600 16px inherit;padding:0 18px;cursor:pointer;width:100%;margin-top:10px}
+.b2{background:transparent;color:var(--ink)}.row{display:grid;gap:8px}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:5px 11px;border-radius:999px;background:var(--card);border:1px solid var(--ln);font-size:12px;font-weight:700}
+.am{background:var(--am);border-color:var(--am);color:#1B2A4A}.tl{background:var(--tl);border-color:var(--tl);color:var(--card)}
+#msg{margin:0 16px;min-height:22px;font-weight:600;color:var(--tl)}
+:focus-visible{outline:3px solid var(--am);outline-offset:2px}
+</style></head><body><main>
+<header><h1>Doubt Drop</h1><p>Stuck at Question Three? Post a doubt. A peer who has done the unit picks it up.</p>
+<nav role="tablist"><button data-v="post" aria-selected="true">Post a doubt</button><button data-v="board" aria-selected="false">Helper board</button><button data-v="mine" aria-selected="false">My doubts</button><button data-v="library" aria-selected="false">Solved library</button></nav></header>
+<div class="c" style="margin:12px 16px 0;border-color:var(--am)"><b>Demo MVP</b><p class="mut">This version saves data in this browser only. It does not sync between devices or browsers. Use demo aliases to test the student and helper flows.</p></div><p id="msg" role="status"></p>
+<section id="v-post">
+<div class="c"><label for="f-course">Course</label><input id="f-course" placeholder="e.g. INT335"></div>
+<div class="c"><label for="f-unit">Unit or topic</label><input id="f-unit" placeholder="e.g. Unit 3"></div>
+<div class="c"><label for="f-kind">What kind of stuck?</label><select id="f-kind"><option>I don’t get the concept</option><option>I get it, but one step breaks</option><option>My answer or code gives the wrong result</option><option>I don’t know how to approach the question</option></select></div>
+<div class="c"><label for="f-tried">What I already tried (1–2 lines)</label><textarea id="f-tried" rows="3" placeholder="So the helper doesn’t repeat it"></textarea></div>
+<div class="c"><label for="f-need">Need help by</label><select id="f-need"><option>Tonight</option><option>Tomorrow</option><option>Before the exam</option></select></div>
+<button class="b" data-a="post">Post doubt</button>
+<p class="hint">Please don’t write names, registration numbers or phone numbers here. Once it’s solved, you can choose to share it anonymously in the Solved library.</p>
+</section>
+<section id="v-board" hidden>
+<p id="stats" class="hint"></p>
+<div class="c"><label for="alias">Demo profile / helper alias</label><input id="alias" placeholder="e.g. H2 or Student-1 (do not use your real name)"><button id="applyProfile" class="b b2" type="button">Use this demo profile</button><p class="mut">To test both sides on one device, post as Student-1, then switch to H2 to claim the doubt. Switch back to Student-1 to mark it solved.</p><label for="plan" style="margin-top:10px">When and where you can meet</label><input id="plan" placeholder="Tonight 9:30 pm, hostel study corner"></div>
+<div id="blist" style="display:flex;flex-direction:column;gap:12px"></div>
+<button id="exp" class="b b2" hidden>Export all doubts as CSV (Excel)</button>
+</section>
+<section id="v-mine" hidden><div id="mlist" style="display:flex;flex-direction:column;gap:12px"></div></section>
+<section id="v-library" hidden><p class="hint">Doubts that students solved and chose to share. Anonymous: only the course, unit, what they tried and the one-line takeaway are shown.</p><div class="c"><label for="q">Search by course, unit or word</label><input id="q" placeholder="e.g. Unit 3"></div><p id="lcount" class="hint"></p><div id="llist" style="display:flex;flex-direction:column;gap:12px"></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STORE='doubtdrop_mvp_v1';
+let docs=[],view='post',alias='',me='student-1';
+const draft={};
+const normalize=s=>String(s||'student-1').trim().toLowerCase().replace(/[^a-z0-9_-]+/g,'-').slice(0,32)||'student-1';
+try{docs=JSON.parse(localStorage.getItem(STORE)||'[]');if(!Array.isArray(docs))docs=[];}catch(e){docs=[];}
+try{alias=localStorage.getItem('dd_alias')||'Student-1';me=localStorage.getItem('dd_me')||normalize(alias);}catch(e){alias='Student-1';me='student-1';}
+$('#alias').value=alias;
+$('#exp').hidden=false;
+const persist=()=>{try{localStorage.setItem(STORE,JSON.stringify(docs));return true;}catch(e){note('Could not save. Browser storage may be full or disabled.');return false;}};
+const mins=(a,b)=>a&&b?Math.max(0,Math.round((b-a)/60000)):null;
+const ago=t=>{const m=Math.max(0,Math.round((Date.now()-t)/60000));return m<60?m+' min':m<1440?Math.round(m/60)+' h':Math.round(m/1440)+' d'};
+const note=t=>{$('#msg').textContent=t};
+function card(d,x){
+ let t=`<span class="chip am">${esc(d.course)} · ${esc(d.unit)}</span><span class="chip">${esc(d.needBy)}</span><span class="chip">${esc(d.kind)}</span>`;
+ if(d.status==='matched')t+='<span class="chip tl">Matched</span>';
+ if(d.status==='solved')t+=`<span class="chip tl">Solved: ${esc(d.outcome)}</span>`;
+ if(d.status==='open'&&Date.now()-d.createdAt>86400000)t+='<span class="chip">Open 24 h+: consider adding it to a weekly digest</span>';
+ const s=d.status==='open'?`Waiting ${ago(d.createdAt)}`:d.status==='matched'?`Helper ${esc(d.helper)} · ${esc(d.plan)}`:`Helper ${esc(d.helper||'Peer helper')}`;
+ return `<div class="c"><div class="tags">${t}</div><p>${d.tried?'Tried: '+esc(d.tried):'No details added.'}</p><p class="mut">${s}</p>${x||''}</div>`;
+}
+function render(){
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===view));
+ ['post','board','mine','library'].forEach(v=>$('#v-'+v).hidden=v!==view);
+ const qv=$('#q').value.trim().toLowerCase();
+ const L=docs.filter(d=>d.status==='solved'&&d.public&&(!qv||[d.course,d.unit,d.kind,d.tried,d.takeaway].join(' ').toLowerCase().includes(qv))).sort((a,b)=>b.solvedAt-a.solvedAt);
+ $('#lcount').textContent=L.length?L.length+' shared solution'+(L.length>1?'s':''):'No shared solutions yet';
+ $('#llist').innerHTML=L.map(d=>`<div class="c"><div class="tags"><span class="chip am">${esc(d.course)} · ${esc(d.unit)}</span><span class="chip">${esc(d.kind)}</span><span class="chip tl">Solved ${ago(d.solvedAt)} ago</span></div><p class="mut">Tried: ${esc(d.tried||'not noted')}</p><p><b>What made it click:</b> ${esc(d.takeaway||'No takeaway added.')}</p><p class="mut">Shared anonymously</p><button class="b b2" data-a="hide" data-id="${esc(d.id)}">Remove from library</button></div>`).join('')||'<p class="mut">No shared solutions yet. Solved doubts appear here when students choose to share them.</p>';
+ const o=docs.filter(d=>d.status==='open'),m=docs.filter(d=>d.status==='matched'),lat=docs.map(d=>mins(d.createdAt,d.firstReplyAt)).filter(x=>x!==null).sort((a,b)=>a-b);
+ $('#stats').textContent=`Profile: ${esc(alias||me)} · Open ${o.length} · Matched ${m.length} · Solved ${docs.filter(d=>d.status==='solved').length} · Median first-helper wait: ${lat.length?lat[Math.floor(lat.length/2)]+' min':'no data yet'}`;
+ $('#blist').innerHTML=[...o,...m].sort((a,b)=>b.createdAt-a.createdAt).map(d=>{let x='';if(d.status==='open')x=d.posterId===me?'<p class="mut">Posted by your current profile</p>':`<button class="b" data-a="claim" data-id="${esc(d.id)}">I can help</button>`;else if(d.helperId===me)x=`<button class="b b2" data-a="release" data-id="${esc(d.id)}">Hand it back</button>`;return card(d,x)}).join('')||'<p class="mut">No open doubts right now. Post a doubt first, then switch to another demo profile to claim it.</p>';
+ $('#mlist').innerHTML=docs.filter(d=>d.posterId===me).sort((a,b)=>b.createdAt-a.createdAt).map(d=>{let x='';if(d.status==='matched'){const i=esc(d.id);x=`<label for="t${i}" style="margin-top:10px">Did that unstick you?</label><input id="t${i}" data-draft="${i}" placeholder="One line for the unit FAQ: what made it click?" value="${esc(draft[d.id]||'')}"><label style="display:flex;gap:10px;align-items:center;font-weight:400;margin:10px 0 0;min-height:44px"><input type="checkbox" data-share="${i}" style="width:20px;height:20px;min-height:0"${draft['s'+d.id]===false?'':' checked'}>Share this in the Solved library (anonymous)</label><div class="row"><button class="b" data-a="yes" data-id="${i}">Yes, solved</button><button class="b b2" data-a="partly" data-id="${i}">Partly: one step left</button><button class="b b2" data-a="no" data-id="${i}">No, send it back</button></div>`;}return card(d,x)}).join('')||'<p class="mut">You haven’t posted a doubt as this profile yet. Switch back to the profile used to post it, or create a new doubt.</p>';
+}
+function applyProfile(){alias=$('#alias').value.trim()||'Student-1';me=normalize(alias);try{localStorage.setItem('dd_alias',alias);localStorage.setItem('dd_me',me);}catch(e){}render();note('Active demo profile: '+alias);}
+$('#applyProfile').addEventListener('click',applyProfile);
+$('#alias').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();applyProfile();}});
+document.addEventListener('input',e=>{if(e.target.dataset.draft)draft[e.target.dataset.draft]=e.target.value;if(e.target.dataset.share)draft['s'+e.target.dataset.share]=e.target.checked;});
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-v],[data-a]');if(!t)return;
+ note('');
+ if(t.dataset.v){view=t.dataset.v;render();try{location.hash=view;}catch(_){}return;}
+ const a=t.dataset.a,id=t.dataset.id;
+ if(a==='post'){
+  const v=k=>$('#f-'+k).value.trim();
+  if(!v('course')||!v('unit')){note('Add the course and unit first.');return;}
+  const d={id:'DD-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),course:v('course'),unit:v('unit'),kind:v('kind'),tried:v('tried'),needBy:v('need'),status:'open',createdAt:Date.now(),posterId:me,returns:0};
+  docs.push(d);if(!persist())return;
+  $('#f-unit').value='';$('#f-tried').value='';view='mine';render();note('Doubt posted. Your helper board now lists it for other demo profiles.');return;
+ }
+ const d=docs.find(x=>x.id===id);if(!d){note('That doubt could not be found.');return;}
+ if(a==='claim'){
+  if(d.posterId===me){note('Switch to a different demo profile before claiming your own doubt.');return;}
+  if(d.status!=='open'){note('This doubt is no longer open.');return;}
+  if(!alias){note('Enter a helper alias first.');$('#alias').focus();return;}
+  d.status='matched';d.helper=alias;d.helperId=me;d.plan=$('#plan').value.trim()||'Time and place to be agreed';d.claimedAt=Date.now();if(!d.firstReplyAt)d.firstReplyAt=Date.now();
+  persist();render();note('Matched. Switch back to the student profile to close the loop.');
+ }else if(a==='yes'||a==='partly'){
+  d.status='solved';d.outcome=a;d.solvedAt=Date.now();d.takeaway=draft[id]||'';d.public=draft['s'+id]!==false;persist();render();note(d.public?'Marked solved and shared anonymously in the library.':'Marked solved; not shared in the library.');
+ }else if(a==='hide'){
+  d.public=false;persist();render();note('Removed from the solved library.');
+ }else if(a==='no'||a==='release'){
+  d.status='open';d.helper='';d.helperId='';d.plan='';d.returns=(d.returns||0)+(a==='no'?1:0);persist();render();note('Doubt returned to the helper board.');
+ }
+});
+const cell=v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';};
+$('#exp').addEventListener('click',()=>{
+ const r=[['id','posted_at','course','unit','kind','need_by','tried','status','helper','plan','min_to_first_helper','min_to_solved','outcome','returned_times','takeaway']];
+ docs.forEach(d=>r.push([d.id,new Date(d.createdAt).toISOString(),d.course,d.unit,d.kind,d.needBy,d.tried,d.status,d.helper,d.plan,mins(d.createdAt,d.firstReplyAt),mins(d.createdAt,d.solvedAt),d.outcome,d.returns||0,d.takeaway]));
+ const blob=new Blob(['\ufeff'+r.map(x=>x.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='doubtdrop-demo-test-log.csv';a.click();URL.revokeObjectURL(url);note('CSV test log exported.');
+});
+$('#q').addEventListener('input',render);
+const fromHash=()=>{const h=location.hash.slice(1);view=['post','board','mine','library'].includes(h)?h:'post';render();};
+addEventListener('hashchange',fromHash);fromHash();
+</script></body></html>
